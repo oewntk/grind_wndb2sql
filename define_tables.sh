@@ -27,4 +27,4 @@ senses_vframes
 senses_vtemplates
 semrelations
 "
-echo ${tables}
+echo "${tables}"

@@ -9,7 +9,7 @@ set -e
 
 # C O N S T S
 
-thisdir=$(dirname $(readlink -m "$0"))
+thisdir=$(dirname "$(readlink -m "$0")")
 sqldir="${thisdir}/sql"
 dbtype=sqlite
 modules="wn"
@@ -42,13 +42,7 @@ wikidatas
 
 # C O L O R S
 
-export R='\u001b[31m'
-export G='\u001b[32m'
-export B='\u001b[34m'
-export Y='\u001b[33m'
-export M='\u001b[35m'
-export C='\u001b[36m'
-export Z='\u001b[0m'
+source define_colors.sh
 
 # M A I N
 
@@ -80,7 +74,7 @@ fi
 
 db="$1"
 if [ -z "${db}" ]; then
-  read -p "Enter ${dbtype} database name: " db
+  read -r -p "Enter ${dbtype} database name: " db
 fi
 if [[ "${db}" != *.sqlite ]]; then
   db="${db}.sqlite"
@@ -111,13 +105,13 @@ tempdir=$(mktemp -d /tmp/sqlite.XXXXXXXXX)
 
 function to_temp() {
   local sqlfile="$1"
-  local base="$(basename "${sqlfile}")"
+  base="$(basename "${sqlfile}")"
   echo "${tempdir}/${base}"
 }
 
 function fast() {
   local sqlfile="$1" # can be or include *
-  local base="$(basename "${sqlfile}")"
+  base="$(basename "${sqlfile}")"
   local sqlfile2="${tempdir}/${base}"
   printf '%s\n%s\n%s\n%s\n%s' "${pragmas_quick}" "${begin}" "$(cat ${sqlfile})" "${commit}" "${pragmas_default}"
 }
@@ -136,14 +130,14 @@ function process() {
     echo -e "${R}${sqlfile} does not exist${Z}"
     return
   fi
-  local base="$(basename "${sqlfile}")"
+  base="$(basename "${sqlfile}")"
   #echo "${base}"
   case ${op} in
   create | index | reference | data)
     sqlite3 -init "${sqlfile}" "${db}" .quit
     ;;
   other | *)
-    local sqlfile2=$(fast_to_temp "${sqlfile}")
+    sqlfile2=$(fast_to_temp "${sqlfile}")
     sqlite3 -init "${sqlfile2}" "${db}" .quit
     ;;
   esac
@@ -193,10 +187,10 @@ for m in ${modules}; do
     esac
     for table in ${tables}; do
       f="${dir}/${table}${suffix}.sql"
-      if [ ! -e "${f}" -a "${op}" == "reference" ]; then
+      if [ ! -e "${f}" ] && [ "${op}" == "reference" ]; then
         continue
       fi
-      echo -e "sql=${Y}$(basename ${f})${Z}"
+      echo -e "sql=${Y}$(basename "${f}")${Z}"
       process "${f}" "${op}"
     done
   done

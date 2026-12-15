@@ -9,7 +9,7 @@ set -e
 
 # C O N S T S
 
-thisdir=`dirname $(readlink -m "$0")`
+thisdir=$(dirname "$(readlink -m "$0")")
 sqldir="${thisdir}/sql"
 dbtype=mysql
 modules="wn"
@@ -42,13 +42,7 @@ wikidatas
 
 # C O L O R S
 
-export R='\u001b[31m'
-export G='\u001b[32m'
-export B='\u001b[34m'
-export Y='\u001b[33m'
-export M='\u001b[35m'
-export C='\u001b[36m'
-export Z='\u001b[0m'
+source define_colors.sh
 
 # M A I N
 
@@ -135,7 +129,7 @@ function getcredentialslegacy()
 
   # output as commandline switches
   echo -n "-u ${dbuser} "
-	if [ ! -z "${dbpasswd}" ]; then
+	if [ -n "${dbpasswd}" ]; then
 		if [ "${dbpasswd}" == "?" ]; then
 			echo "--password"
 		else
@@ -147,7 +141,7 @@ function getcredentialslegacy()
 function getcredentials()
 {
   >&2 echo "This requires mysql_config_editor."
-  profiles=`mysql_config_editor print --all | grep '\[.*\]'`
+  profiles=$(mysql_config_editor print --all | grep '\[.*\]')
   if [ ! -z "${profiles}" ]; then
     >&2 echo "Existing profiles recorded by mysql_config_editor:"
     >&2 echo "${profiles}"
